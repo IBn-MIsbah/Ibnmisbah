@@ -1,15 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
 import {
   Code2,
+  Eye,
+  FileUp,
   Github,
   Link as LinkIcon,
   Loader2,
+  Pencil,
   Type,
   Wand2,
 } from "lucide-react";
@@ -30,6 +33,7 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { ImageUpload } from "@/components/admin/ImageUpload";
 import { ScreenshotGalleryInput } from "@/components/admin/ScreenshotGalleryInput";
+import { MarkdownContent } from "@/components/MarkdownContent";
 
 const formSchema = z.object({
   title: z.string().min(2, "Title is required"),
@@ -79,6 +83,8 @@ interface CaseStudyAddFormProps {
 const CaseStudyAddForm = ({ initialData }: CaseStudyAddFormProps) => {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
+  const [isPreviewMode, setIsPreviewMode] = useState(false);
+  const mdFileInputRef = useRef<HTMLInputElement>(null);
   const isEditing = Boolean(initialData);
 
   const form = useForm<FormValues>({
@@ -386,16 +392,76 @@ const CaseStudyAddForm = ({ initialData }: CaseStudyAddFormProps) => {
           name="content"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Full Case Study Content</FormLabel>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <FormLabel>Full Case Study Content (Markdown)</FormLabel>
+                <div className="flex items-center gap-2">
+                  <input
+                    ref={mdFileInputRef}
+                    type="file"
+                    accept=".md,.markdown,text/markdown,text/plain"
+                    className="sr-only"
+                    aria-hidden="true"
+                    tabIndex={-1}
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      e.target.value = "";
+                      if (!file) return;
+                      const text = await file.text();
+                      field.onChange(text);
+                      toast.success(`Imported ${file.name}`);
+                    }}
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="xs"
+                    onClick={() => mdFileInputRef.current?.click()}
+                  >
+                    <FileUp className="h-3 w-3 mr-1" aria-hidden="true" />
+                    Import .md
+                  </Button>
+                  <Button
+                    type="button"
+                    variant={isPreviewMode ? "secondary" : "outline"}
+                    size="xs"
+                    onClick={() => setIsPreviewMode((prev) => !prev)}
+                  >
+                    {isPreviewMode ? (
+                      <>
+                        <Pencil className="h-3 w-3 mr-1" aria-hidden="true" />
+                        Write
+                      </>
+                    ) : (
+                      <>
+                        <Eye className="h-3 w-3 mr-1" aria-hidden="true" />
+                        Preview
+                      </>
+                    )}
+                  </Button>
+                </div>
+              </div>
               <FormControl>
-                <Textarea
-                  placeholder="The deep dive: architecture decisions, challenges, and results..."
-                  className="min-h-50 font-mono text-sm"
-                  {...field}
-                />
+                {isPreviewMode ? (
+                  <div className="min-h-50 rounded-md border bg-background p-4">
+                    {field.value.trim() ? (
+                      <MarkdownContent content={field.value} variant="theme" />
+                    ) : (
+                      <p className="text-sm text-muted-foreground">
+                        Nothing to preview yet.
+                      </p>
+                    )}
+                  </div>
+                ) : (
+                  <Textarea
+                    placeholder="Write Markdown (# Heading, lists, code blocks, tables) or import a .md file..."
+                    className="min-h-50 font-mono text-sm"
+                    {...field}
+                  />
+                )}
               </FormControl>
               <FormDescription>
-                Markdown or plain text write-up for the project detail page.
+                Supports GitHub-Flavored Markdown (headings, lists, code blocks,
+                tables, links, and images).
               </FormDescription>
               <FormMessage />
             </FormItem>
