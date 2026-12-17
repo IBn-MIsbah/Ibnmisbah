@@ -11,8 +11,6 @@ import ToolsSection from "@/components/Tools";
 import CaseStudySection from "@/components/CaseStudy";
 import AboutSection from "@/components/About";
 import ContactSection from "@/components/Contact";
-import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
 import type {
   PublicProfile,
   PublicProject,
@@ -44,10 +42,10 @@ export function PublicPortfolioShell({
 
   const { ref: homeRef } = useInView(createEntry("home"));
   const { ref: workRef } = useInView(createEntry("work"));
+  const { ref: caseStudyRef } = useInView(createEntry("case-study"));
   const { ref: experienceRef } = useInView(createEntry("experience"));
-  const { ref: toolsRef } = useInView(createEntry("about"));
-  const { ref: caseStudyRef } = useInView(createEntry("work"));
   const { ref: aboutRef } = useInView(createEntry("about"));
+  const { ref: toolsRef } = useInView(createEntry("about"));
   const { ref: contactRef } = useInView(createEntry("contact"));
 
   const caseStudies = projects.filter(
@@ -56,7 +54,7 @@ export function PublicPortfolioShell({
 
   const footerSocials = [
     { label: "GitHub", href: profile.githubUrl, icon: Github },
-    { label: "X (Twitter)", href: profile.xUrl, icon: Twitter },
+    { label: "X", href: profile.xUrl, icon: Twitter },
     { label: "LinkedIn", href: profile.linkedinUrl, icon: Linkedin },
     { label: "Telegram", href: profile.telegramUrl, icon: Send },
   ].filter(
@@ -65,15 +63,16 @@ export function PublicPortfolioShell({
   );
 
   return (
-    <div className="bg-background text-foreground min-h-screen font-sans selection:bg-primary selection:text-primary-foreground">
+    <div className="min-h-screen flex flex-col">
       <Navbar activeSection={activeSection} />
 
-      <main>
+      <main className="flex-1 pb-12">
         <HeroSection
           innerRef={homeRef}
           profile={profile}
-          projectCount={projects.length}
+          projects={projects}
           experienceCount={experiences.length}
+          activeSection={activeSection}
         />
 
         <WorkSection innerRef={workRef} projects={projects} />
@@ -97,29 +96,30 @@ export function PublicPortfolioShell({
         <ContactSection innerRef={contactRef} profile={profile} />
       </main>
 
-      <Separator />
+      <footer className="bg-white border-t-2 border-black py-6 px-4 md:px-6">
+        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+          <p className="font-mono text-xs text-black">
+            &copy; {currentYear} {profile.fullName} — {profile.tagline}
+            {profile.location ? ` · ${profile.location}` : ""}
+          </p>
 
-      <footer className="py-12 bg-background text-center px-6 space-y-4">
-        {footerSocials.length > 0 && (
-          <div className="flex justify-center gap-2">
-            {footerSocials.map((item) => (
-              <Button key={item.label} asChild variant="ghost" size="icon">
+          {footerSocials.length > 0 && (
+            <div className="flex items-center gap-2">
+              {footerSocials.map((item) => (
                 <a
+                  key={item.label}
                   href={item.href}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={item.label}
+                  className="hypercard-btn p-1.5"
                 >
-                  <item.icon className="size-5" aria-hidden="true" />
+                  <item.icon className="size-3.5" aria-hidden="true" />
                 </a>
-              </Button>
-            ))}
-          </div>
-        )}
-        <p className="text-muted-foreground text-sm font-mono tracking-tight">
-          &copy; {currentYear} {profile.fullName} — {profile.tagline}
-          {profile.location ? ` · ${profile.location}` : ""}
-        </p>
+              ))}
+            </div>
+          )}
+        </div>
       </footer>
     </div>
   );

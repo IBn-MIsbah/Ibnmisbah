@@ -1,15 +1,8 @@
 "use client";
 
+import { useState } from "react";
 import { Box, Code2, Database, Layers, Server } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { cn } from "@/lib/utils";
 
 const categories = [
   {
@@ -70,90 +63,107 @@ const ToolsSection = ({
 }: {
   innerRef: (node?: Element | null) => void;
 }) => {
+  const [tab, setTab] = useState<"domain" | "proficiency">("domain");
+
   return (
     <section
       ref={innerRef}
       id="tools"
-      className="py-24 md:py-28 bg-background px-6 md:px-12 border-t border-border"
+      className="py-10 md:py-14 px-4 md:px-6"
     >
-      <div className="max-w-6xl mx-auto space-y-10">
-        <div className="space-y-2">
-          <Badge variant="outline" className="font-mono text-xs uppercase">
-            Technical Stack
-          </Badge>
-          <h2 className="text-3xl md:text-5xl font-bold tracking-tight">
-            Technical Arsenal
-          </h2>
-          <p className="text-muted-foreground text-base md:text-lg max-w-2xl">
-            Core languages, frameworks, databases, and tooling used in day-to-day
-            development.
-          </p>
-        </div>
+      <div className="max-w-6xl mx-auto">
+        <div className="hypercard-card">
+          <div className="bg-black text-white px-5 py-2.5 flex flex-wrap items-center justify-between gap-3">
+            <h2 className="font-mono text-xs font-bold uppercase tracking-widest">
+              Technical Arsenal
+            </h2>
 
-        <Tabs defaultValue="domain" className="space-y-6">
-          <TabsList>
-            <TabsTrigger value="domain">By Domain</TabsTrigger>
-            <TabsTrigger value="proficiency">By Proficiency</TabsTrigger>
-          </TabsList>
+            <div className="flex items-center gap-1" role="tablist" aria-label="Technical stack view">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={tab === "domain"}
+                onClick={() => setTab("domain")}
+                className={cn(
+                  "px-2.5 py-1 font-mono text-xs border border-white transition-colors",
+                  tab === "domain"
+                    ? "bg-white text-black font-bold"
+                    : "bg-black text-white hover:bg-white/15",
+                )}
+              >
+                By Domain
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={tab === "proficiency"}
+                onClick={() => setTab("proficiency")}
+                className={cn(
+                  "px-2.5 py-1 font-mono text-xs border border-white transition-colors",
+                  tab === "proficiency"
+                    ? "bg-white text-black font-bold"
+                    : "bg-black text-white hover:bg-white/15",
+                )}
+              >
+                By Proficiency
+              </button>
+            </div>
+          </div>
 
-          <TabsContent value="domain">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {categories.map((cat) => (
-                <Card
+          {tab === "domain" ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-[2px] bg-black">
+              {categories.map((cat, idx) => (
+                <div
                   key={cat.title}
-                  className="border-border/80 bg-card hover:border-primary/40 transition-colors"
+                  className={cn(
+                    "bg-white p-6 space-y-4",
+                    idx < 3 ? "lg:col-span-2" : "lg:col-span-3",
+                  )}
                 >
-                  <CardHeader className="space-y-3">
-                    <div className="size-10 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
-                      <cat.icon className="size-5" aria-hidden="true" />
-                    </div>
-                    <CardTitle className="text-lg">{cat.title}</CardTitle>
-                  </CardHeader>
-                  <CardContent className="flex flex-wrap gap-2">
+                  <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider">
+                    <cat.icon className="size-4" aria-hidden="true" />
+                    <h3>{cat.title}</h3>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
                     {cat.skills.map((skill) => (
-                      <Badge
+                      <span
                         key={skill}
-                        variant="secondary"
-                        className="font-mono text-xs"
+                        className="border border-black px-2 py-0.5 font-mono text-xs bg-[#fafaf7]"
                       >
                         {skill}
-                      </Badge>
+                      </span>
                     ))}
-                  </CardContent>
-                </Card>
+                  </div>
+                </div>
               ))}
             </div>
-          </TabsContent>
-
-          <TabsContent value="proficiency">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-3 divide-y-2 md:divide-y-0 md:divide-x-2 divide-black">
               {proficiencyTiers.map((group) => (
-                <Card
-                  key={group.tier}
-                  className="border-border/80 bg-card hover:border-primary/40 transition-colors"
-                >
-                  <CardHeader>
-                    <CardTitle className="text-lg text-primary">
+                <div key={group.tier} className="p-6 space-y-4 bg-white">
+                  <div className="space-y-1">
+                    <h3 className="font-mono text-xs font-bold uppercase tracking-wider">
                       {group.tier}
-                    </CardTitle>
-                    <CardDescription>{group.description}</CardDescription>
-                  </CardHeader>
-                  <CardContent className="flex flex-wrap gap-2">
+                    </h3>
+                    <p className="text-xs text-neutral-700 leading-relaxed">
+                      {group.description}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
                     {group.skills.map((skill) => (
-                      <Badge
+                      <span
                         key={skill}
-                        variant="secondary"
-                        className="font-mono text-xs"
+                        className="border border-black px-2 py-0.5 font-mono text-xs bg-[#fafaf7]"
                       >
                         {skill}
-                      </Badge>
+                      </span>
                     ))}
-                  </CardContent>
-                </Card>
+                  </div>
+                </div>
               ))}
             </div>
-          </TabsContent>
-        </Tabs>
+          )}
+        </div>
       </div>
     </section>
   );

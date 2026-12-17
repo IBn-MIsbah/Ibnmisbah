@@ -3,18 +3,6 @@
 import { useState } from "react";
 import { Loader2, Mail, MapPin, Phone, Send } from "lucide-react";
 import { toast } from "sonner";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import type { PublicProfile } from "@/lib/portfolio-types";
 
 interface ContactSectionProps {
@@ -68,112 +56,83 @@ const ContactSection = ({ innerRef, profile }: ContactSectionProps) => {
     <section
       ref={innerRef}
       id="contact"
-      className="py-24 md:py-28 bg-muted/20 px-6 md:px-12 border-t border-border"
+      className="py-10 md:py-14 px-4 md:px-6"
     >
       <div className="max-w-6xl mx-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-          <div className="lg:col-span-5 space-y-8">
-            <div className="space-y-3">
-              <Badge variant="outline" className="font-mono text-xs uppercase">
-                Contact
-              </Badge>
-              <h2 className="text-3xl md:text-5xl font-bold tracking-tight">
-                Let&apos;s Build Something.
-              </h2>
-              {profile.availabilityText && (
-                <p className="text-muted-foreground text-base md:text-lg">
-                  {profile.availabilityText}
-                </p>
-              )}
-            </div>
-
-            <div className="space-y-4">
-              <Card className="border-border/80 bg-card p-4">
-                <div className="flex items-center gap-4">
-                  <div className="p-2.5 rounded-lg bg-primary/10 text-primary border border-primary/20">
-                    <Mail className="size-5" aria-hidden="true" />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-[11px] uppercase tracking-widest text-muted-foreground font-mono">
-                      Email
-                    </p>
-                    <a
-                      href={`mailto:${profile.email}`}
-                      className="text-base font-medium hover:text-primary transition-colors truncate block"
-                    >
-                      {profile.email}
-                    </a>
-                  </div>
-                </div>
-              </Card>
-
-              {(profile.phonePrimary || profile.phoneSecondary) && (
-                <Card className="border-border/80 bg-card p-4">
-                  <div className="flex items-start gap-4">
-                    <div className="p-2.5 rounded-lg bg-primary/10 text-primary border border-primary/20">
-                      <Phone className="size-5" aria-hidden="true" />
-                    </div>
-                    <div>
-                      <p className="text-[11px] uppercase tracking-widest text-muted-foreground font-mono">
-                        Phone
-                      </p>
-                      {profile.phonePrimary && (
-                        <a
-                          href={`tel:${profile.phonePrimary.replace(/\s+/g, "")}`}
-                          className="block text-base font-medium hover:text-primary transition-colors"
-                        >
-                          {profile.phonePrimary}
-                        </a>
-                      )}
-                      {profile.phoneSecondary && (
-                        <a
-                          href={`tel:${profile.phoneSecondary.replace(/\s+/g, "")}`}
-                          className="block text-sm text-muted-foreground hover:text-foreground transition-colors mt-0.5"
-                        >
-                          {profile.phoneSecondary}
-                        </a>
-                      )}
-                    </div>
-                  </div>
-                </Card>
-              )}
-
-              {profile.location && (
-                <Card className="border-border/80 bg-card p-4">
-                  <div className="flex items-center gap-4">
-                    <div className="p-2.5 rounded-lg bg-primary/10 text-primary border border-primary/20">
-                      <MapPin className="size-5" aria-hidden="true" />
-                    </div>
-                    <div>
-                      <p className="text-[11px] uppercase tracking-widest text-muted-foreground font-mono">
-                        Location
-                      </p>
-                      <p className="text-base font-medium">
-                        {profile.location}
-                      </p>
-                    </div>
-                  </div>
-                </Card>
-              )}
-            </div>
+        <div className="hypercard-card-lg">
+          <div className="bg-black text-white px-5 py-2.5 flex items-center justify-between">
+            <h2 className="font-mono text-xs font-bold uppercase tracking-widest">
+              Contact — Leave a Note
+            </h2>
+            <span className="font-mono text-xs">Direct Inquiry</span>
           </div>
 
-          <Card className="lg:col-span-7 border-border/80 bg-card shadow-lg">
-            <CardHeader>
-              <CardTitle>Send a message</CardTitle>
-              <CardDescription>
-                Messages go directly to my inbox. I respond as soon as
-                possible.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
+          <div className="grid grid-cols-1 lg:grid-cols-12">
+            <div className="lg:col-span-5 p-6 md:p-8 border-b-2 lg:border-b-0 lg:border-r-2 border-black hypercard-stipple-light space-y-6">
+              <div className="space-y-2">
+                <h3 className="font-display text-3xl font-bold tracking-tight">
+                  Let&apos;s build something.
+                </h3>
+                {profile.availabilityText && (
+                  <p className="text-sm text-neutral-800 leading-relaxed">
+                    {profile.availabilityText}
+                  </p>
+                )}
+              </div>
+
+              <div className="space-y-3 border-t-2 border-black pt-4">
+                <div className="flex items-center gap-3">
+                  <Mail className="size-4 shrink-0" aria-hidden="true" />
+                  <a
+                    href={`mailto:${profile.email}`}
+                    className="font-mono text-xs md:text-sm underline underline-offset-4 hover:bg-black hover:text-white px-1"
+                  >
+                    {profile.email}
+                  </a>
+                </div>
+
+                {profile.phonePrimary && (
+                  <div className="flex items-center gap-3">
+                    <Phone className="size-4 shrink-0" aria-hidden="true" />
+                    <a
+                      href={`tel:${profile.phonePrimary.replace(/\s+/g, "")}`}
+                      className="font-mono text-xs md:text-sm hover:underline underline-offset-4"
+                    >
+                      {profile.phonePrimary}
+                    </a>
+                  </div>
+                )}
+
+                {profile.phoneSecondary && (
+                  <div className="flex items-center gap-3 pl-7">
+                    <a
+                      href={`tel:${profile.phoneSecondary.replace(/\s+/g, "")}`}
+                      className="font-mono text-xs text-neutral-700 hover:underline underline-offset-4"
+                    >
+                      {profile.phoneSecondary}
+                    </a>
+                  </div>
+                )}
+
+                {profile.location && (
+                  <div className="flex items-center gap-3">
+                    <MapPin className="size-4 shrink-0" aria-hidden="true" />
+                    <span className="font-mono text-xs md:text-sm">
+                      {profile.location}
+                    </span>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="lg:col-span-7 p-6 md:p-8 bg-white">
               <form className="space-y-5" onSubmit={handleSubmit}>
                 {errorMessage && (
                   <div
                     role="alert"
-                    className="rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+                    className="border-2 border-black bg-[#fafaf7] px-4 py-3 font-mono text-xs text-black"
                   >
-                    {errorMessage}
+                    <strong>Error:</strong> {errorMessage}
                   </div>
                 )}
 
@@ -189,9 +148,14 @@ const ContactSection = ({ innerRef, profile }: ContactSectionProps) => {
                 />
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="contact-name">Name</Label>
-                    <Input
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="contact-name"
+                      className="block font-mono text-xs font-bold uppercase tracking-wider"
+                    >
+                      Name
+                    </label>
+                    <input
                       id="contact-name"
                       name="name"
                       type="text"
@@ -201,11 +165,17 @@ const ContactSection = ({ innerRef, profile }: ContactSectionProps) => {
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Your name"
+                      className="w-full border-2 border-black bg-white px-3 py-2.5 text-sm text-black placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-black"
                     />
                   </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="contact-email">Email</Label>
-                    <Input
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="contact-email"
+                      className="block font-mono text-xs font-bold uppercase tracking-wider"
+                    >
+                      Email
+                    </label>
+                    <input
                       id="contact-email"
                       name="email"
                       type="email"
@@ -215,13 +185,19 @@ const ContactSection = ({ innerRef, profile }: ContactSectionProps) => {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="you@example.com"
+                      className="w-full border-2 border-black bg-white px-3 py-2.5 text-sm text-black placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-black"
                     />
                   </div>
                 </div>
 
-                <div className="space-y-2">
-                  <Label htmlFor="contact-message">Message</Label>
-                  <Textarea
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="contact-message"
+                    className="block font-mono text-xs font-bold uppercase tracking-wider"
+                  >
+                    Message
+                  </label>
+                  <textarea
                     id="contact-message"
                     name="message"
                     rows={5}
@@ -230,11 +206,15 @@ const ContactSection = ({ innerRef, profile }: ContactSectionProps) => {
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     placeholder="Tell me about your project or role..."
-                    className="resize-y"
+                    className="w-full border-2 border-black bg-white px-3 py-2.5 text-sm text-black placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-black resize-y"
                   />
                 </div>
 
-                <Button type="submit" disabled={isSending} className="w-full" size="lg">
+                <button
+                  type="submit"
+                  disabled={isSending}
+                  className="hypercard-btn-primary w-full py-3 text-sm disabled:opacity-60"
+                >
                   {isSending ? (
                     <>
                       <Loader2
@@ -249,10 +229,10 @@ const ContactSection = ({ innerRef, profile }: ContactSectionProps) => {
                       <Send className="size-4" aria-hidden="true" />
                     </>
                   )}
-                </Button>
+                </button>
               </form>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
         </div>
       </div>
     </section>

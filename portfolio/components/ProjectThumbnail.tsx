@@ -26,11 +26,11 @@ export function ProjectThumbnail({
     return (
       <div
         className={cn(
-          "flex h-full w-full flex-col items-center justify-center gap-2 bg-neutral-900 text-neutral-500",
+          "flex h-full w-full flex-col items-center justify-center gap-2 bg-[#fafaf7] text-neutral-700",
           className,
         )}
       >
-        <ImageOff size={24} aria-hidden="true" />
+        <ImageOff className="size-6" aria-hidden="true" />
         <span className="text-xs font-mono">Preview unavailable</span>
       </div>
     );

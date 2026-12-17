@@ -1,13 +1,5 @@
 import { format } from "date-fns";
 import { Building2, Calendar, MapPin } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import type { PublicWork } from "@/lib/portfolio-types";
 
 interface ExperienceSectionProps {
@@ -23,77 +15,71 @@ const ExperienceSection = ({
     <section
       ref={innerRef}
       id="experience"
-      className="py-24 md:py-28 bg-background px-6 md:px-12 border-t border-border"
+      className="py-10 md:py-14 px-4 md:px-6"
     >
-      <div className="max-w-6xl mx-auto space-y-12">
-        <div className="space-y-2">
-          <Badge variant="outline" className="font-mono text-xs uppercase">
-            Experience
-          </Badge>
-          <h2 className="text-3xl md:text-5xl font-bold tracking-tight">
-            Work History
-          </h2>
-          <p className="text-muted-foreground text-base md:text-lg">
-            Engineering roles, backend responsibilities, and team delivery.
-          </p>
-        </div>
+      <div className="max-w-6xl mx-auto">
+        <div className="hypercard-card">
+          <div className="bg-black text-white px-5 py-2.5 flex items-center justify-between">
+            <h2 className="font-mono text-xs font-bold uppercase tracking-widest">
+              Work Experience
+            </h2>
+            <span className="font-mono text-xs tabular-nums">
+              {experiences.length} role{experiences.length === 1 ? "" : "s"}
+            </span>
+          </div>
 
-        {experiences.length === 0 ? (
-          <Card className="p-10 text-center">
-            <p className="text-muted-foreground">
+          {experiences.length === 0 ? (
+            <p className="p-8 text-center font-mono text-sm text-neutral-700">
               No work experience entries published yet.
             </p>
-          </Card>
-        ) : (
-          <div className="space-y-4">
-            {experiences.map((item) => {
-              const startLabel = format(new Date(item.startDate), "MMM yyyy");
-              const endLabel = item.endDate
-                ? format(new Date(item.endDate), "MMM yyyy")
-                : "Present";
+          ) : (
+            <div className="divide-y-2 divide-black">
+              {experiences.map((item) => {
+                const startLabel = format(new Date(item.startDate), "MMM yyyy");
+                const endLabel = item.endDate
+                  ? format(new Date(item.endDate), "MMM yyyy")
+                  : "Present";
 
-              return (
-                <Card
-                  key={item.id}
-                  className="border-border/80 bg-card hover:border-primary/40 transition-colors"
-                >
-                  <CardHeader className="flex flex-col md:flex-row md:items-start justify-between gap-4">
-                    <div className="flex items-start gap-4">
-                      <div className="p-2.5 rounded-lg bg-primary/10 text-primary border border-primary/20 shrink-0 mt-0.5">
-                        <Building2 className="size-5" aria-hidden="true" />
+                return (
+                  <article key={item.id} className="p-6 md:p-8 space-y-3">
+                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                      <div className="flex items-start gap-3">
+                        <span className="p-2 border-2 border-black bg-[#fafaf7] shrink-0">
+                          <Building2 className="size-4" aria-hidden="true" />
+                        </span>
+                        <div>
+                          <h3 className="font-display text-xl md:text-2xl font-bold tracking-tight">
+                            {item.role}
+                          </h3>
+                          <p className="font-mono text-xs md:text-sm font-semibold text-neutral-800">
+                            {item.orgName}
+                          </p>
+                        </div>
                       </div>
-                      <div className="space-y-1">
-                        <CardTitle className="text-xl">{item.role}</CardTitle>
-                        <CardDescription className="text-primary font-medium">
-                          {item.orgName}
-                        </CardDescription>
+
+                      <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
+                        <span className="inline-flex items-center gap-1.5 border border-black px-2.5 py-1 bg-[#fafaf7] tabular-nums">
+                          <Calendar className="size-3.5" aria-hidden="true" />
+                          {startLabel} — {endLabel}
+                        </span>
+                        {item.location && (
+                          <span className="inline-flex items-center gap-1.5 border border-black px-2.5 py-1 bg-white">
+                            <MapPin className="size-3.5" aria-hidden="true" />
+                            {item.location}
+                          </span>
+                        )}
                       </div>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-muted-foreground shrink-0">
-                      <Badge variant="secondary" className="gap-1.5 font-mono">
-                        <Calendar className="size-3" aria-hidden="true" />
-                        {startLabel} - {endLabel}
-                      </Badge>
-                      {item.location && (
-                        <Badge variant="outline" className="gap-1.5 font-mono">
-                          <MapPin className="size-3" aria-hidden="true" />
-                          {item.location}
-                        </Badge>
-                      )}
-                    </div>
-                  </CardHeader>
-
-                  <CardContent>
-                    <p className="text-sm md:text-base text-muted-foreground leading-relaxed whitespace-pre-line">
+                    <p className="text-sm md:text-base text-neutral-800 leading-relaxed whitespace-pre-line">
                       {item.description}
                     </p>
-                  </CardContent>
-                </Card>
-              );
-            })}
-          </div>
-        )}
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </div>
       </div>
     </section>
   );

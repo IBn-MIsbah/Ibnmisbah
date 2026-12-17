@@ -1,12 +1,19 @@
 import type { Metadata } from "next";
-import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { Inter, JetBrains_Mono, Pixelify_Sans } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
+import { HyperCardCursorBg } from "@/components/HyperCardCursorBg";
 
 import "../globals.css";
 
-const plusJakartaSans = Plus_Jakarta_Sans({
+const inter = Inter({
   subsets: ["latin"],
   variable: "--font-sans",
+});
+
+const pixelifySans = Pixelify_Sans({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-display",
 });
 
 const jetbrainsMono = JetBrains_Mono({
@@ -56,10 +63,11 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`dark ${plusJakartaSans.variable} ${jetbrainsMono.variable}`}
+      className={`hypercard-theme ${inter.variable} ${pixelifySans.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="bg-background text-foreground antialiased">
-        {children}
+      <body className="hypercard-dither text-black font-sans antialiased selection:bg-black selection:text-white">
+        <HyperCardCursorBg />
+        <div className="relative z-10">{children}</div>
         <Toaster />
       </body>
     </html>
