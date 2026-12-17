@@ -9,6 +9,7 @@ import {
   Settings,
 } from "lucide-react";
 import prisma from "@/lib/prisma";
+import { requireAdminOrRedirect } from "@/app/lib/auth";
 import { StatCard } from "@/components/admin/StatCard";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -23,6 +24,8 @@ import {
 export const dynamic = "force-dynamic";
 
 export default async function AdminOverviewPage() {
+  await requireAdminOrRedirect();
+
   const [
     totalProjects,
     publishedProjects,

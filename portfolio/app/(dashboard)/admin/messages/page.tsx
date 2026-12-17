@@ -1,9 +1,12 @@
 import prisma from "@/lib/prisma";
+import { requireAdminOrRedirect } from "@/app/lib/auth";
 import { MessagesManager } from "@/components/admin/MessagesManager";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminMessagesPage() {
+  await requireAdminOrRedirect();
+
   const messages = await prisma.contactMessage.findMany({
     orderBy: { createdAt: "desc" },
   });

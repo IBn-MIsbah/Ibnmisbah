@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { betterAuth } from "better-auth";
@@ -22,11 +23,11 @@ export const auth = betterAuth({
   trustedOrigins: Array.from(new Set(configuredOrigins)),
 });
 
-export async function getServerSession() {
+export const getServerSession = cache(async () => {
   return auth.api.getSession({
     headers: await headers(),
   });
-}
+});
 
 export async function requireAdminOrRedirect() {
   const session = await getServerSession();

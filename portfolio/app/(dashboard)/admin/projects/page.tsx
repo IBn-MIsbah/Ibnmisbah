@@ -1,12 +1,15 @@
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import prisma from "@/lib/prisma";
+import { requireAdminOrRedirect } from "@/app/lib/auth";
 import { Button } from "@/components/ui/button";
 import { ProjectsTable } from "@/components/admin/ProjectsTable";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminProjectsPage() {
+  await requireAdminOrRedirect();
+
   const projects = await prisma.project.findMany({
     orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
   });

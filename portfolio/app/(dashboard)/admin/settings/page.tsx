@@ -1,10 +1,13 @@
 import prisma from "@/lib/prisma";
+import { requireAdminOrRedirect } from "@/app/lib/auth";
 import { DEFAULT_SITE_PROFILE } from "@/lib/defaults";
 import { SiteProfileForm } from "@/components/Forms/SiteProfileForm";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminSettingsPage() {
+  await requireAdminOrRedirect();
+
   const profile = await prisma.siteProfile.findUnique({
     where: { id: "default" },
   });

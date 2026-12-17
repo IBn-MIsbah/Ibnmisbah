@@ -1,11 +1,14 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+import { requireAdminOrRedirect } from "@/app/lib/auth";
 import CaseStudyAddForm from "@/components/Forms/CaseStudyAddForm";
 import { Button } from "@/components/ui/button";
 
 export const dynamic = "force-dynamic";
 
-export default function NewProjectPage() {
+export default async function NewProjectPage() {
+  await requireAdminOrRedirect();
+
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-3">

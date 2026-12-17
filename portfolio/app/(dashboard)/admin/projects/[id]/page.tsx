@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import prisma from "@/lib/prisma";
+import { requireAdminOrRedirect } from "@/app/lib/auth";
 import CaseStudyAddForm from "@/components/Forms/CaseStudyAddForm";
 import { Button } from "@/components/ui/button";
 
@@ -12,6 +13,8 @@ export default async function EditProjectPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await requireAdminOrRedirect();
+
   const { id } = await params;
   const project = await prisma.project.findUnique({ where: { id } });
 

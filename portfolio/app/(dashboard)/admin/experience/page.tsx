@@ -1,9 +1,12 @@
 import prisma from "@/lib/prisma";
+import { requireAdminOrRedirect } from "@/app/lib/auth";
 import { ExperienceManager } from "@/components/admin/ExperienceManager";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminExperiencePage() {
+  await requireAdminOrRedirect();
+
   const entries = await prisma.work.findMany({
     orderBy: [{ sortOrder: "asc" }, { startDate: "desc" }],
   });
