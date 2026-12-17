@@ -1,54 +1,43 @@
-import Link from "next/link";
-import {
-  LayoutDashboard,
-  Briefcase,
-  Folder,
-  Settings,
-  PlusCircle,
-} from "lucide-react";
+import type { Metadata } from "next";
+import prisma from "@/lib/prisma";
+import { requireAdminOrRedirect } from "@/app/lib/auth";
+import { AdminSidebar } from "@/components/admin/AdminSidebar";
+import { Toaster } from "@/components/ui/sonner";
 import "../globals.css";
 
-export default function DashboardLayout({
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Portfolio Admin | Ibn_Misbah",
+  description: "Admin dashboard for managing projects, work history, and contact info",
+};
+
+export default async function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const navItems = [
-    { name: "Overview", href: "/admin", icon: LayoutDashboard },
-    { name: "Projects", href: "/admin/projects", icon: Folder },
-    { name: "Experience", href: "/admin/experience", icon: Briefcase },
-  ];
+  const session = await requireAdminOrRedirect();
+
+  const unreadCount = await prisma.contactMessage
+    .count({ where: { read: false } })
+    .catch(() => 0);
 
   return (
-    <html>
+    <html lang="en">
       <body>
-        <div className="flex min-h-screen bg-muted/30">
-          {/* Sidebar */}
-          <aside className="w-64 border-r bg-background hidden md:block">
-            <div className="p-6">
-              <h1 className="text-xl font-bold tracking-tight">
-                Portfolio Admin
-              </h1>
-            </div>
-            <nav className="px-4 space-y-2">
-              {navItems.map((item) => (
-                <Link
-                  key={item.name}
-                  href={item.href}
-                  className="flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md hover:bg-accent transition-colors"
-                >
-                  <item.icon className="w-4 h-4" />
-                  {item.name}
-                </Link>
-              ))}
-            </nav>
-          </aside>
+        <div className="flex min-h-screen flex-col md:flex-row bg-muted/30">
+          <AdminSidebar
+            userName={session.user.name}
+            userEmail={session.user.email}
+            unreadCount={unreadCount}
+          />
 
-          {/* Main Content */}
-          <main className="flex-1 p-8">
+          <main className="flex-1 p-4 sm:p-6 md:p-8">
             <div className="max-w-5xl mx-auto">{children}</div>
           </main>
         </div>
+        <Toaster />
       </body>
     </html>
   );

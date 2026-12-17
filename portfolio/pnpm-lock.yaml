@@ -93,14 +93,14 @@ importers:
         specifier: ^3.4.0
         version: 3.4.0
       zod:
-        specifier: link:@hookform/resolvers/zod
+        specifier: ^4.3.6
         version: 4.3.6
     devDependencies:
       '@tailwindcss/postcss':
         specifier: ^4
         version: 4.1.18
       '@types/node':
-        specifier: '@hookform/resolvers/zod'
+        specifier: ^20.19.30
         version: 20.19.30
       '@types/pg':
         specifier: ^8.16.0

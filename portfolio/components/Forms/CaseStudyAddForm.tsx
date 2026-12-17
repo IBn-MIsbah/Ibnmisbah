@@ -1,19 +1,19 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
 import {
   Code2,
-  Link as LinkIcon,
   Github,
-  Image as ImageIcon,
-  Type,
+  Link as LinkIcon,
   Loader2,
+  Type,
   Wand2,
 } from "lucide-react";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -28,9 +28,9 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Switch } from "@/components/ui/switch";
-import { toast } from "sonner";
+import { ImageUpload } from "@/components/admin/ImageUpload";
+import { ScreenshotGalleryInput } from "@/components/admin/ScreenshotGalleryInput";
 
-// Define the form schema with proper optional handling
 const formSchema = z.object({
   title: z.string().min(2, "Title is required"),
   slug: z
@@ -40,41 +40,66 @@ const formSchema = z.object({
       /^[a-z0-9-]+$/,
       "Slugs can only contain lowercase letters, numbers, and hyphens",
     ),
-  description: z.string().min(10, "Summary is too short"),
-  content: z.string().optional().default(""),
+  description: z.string().min(10, "Summary must be at least 10 characters"),
+  content: z.string(),
   imageUrl: z.url("Must be a valid image URL"),
-  githubUrl: z.url().optional().or(z.literal("")).default(""),
-  liveUrl: z.url().optional().or(z.literal("")).default(""),
+  screenshots: z.array(z.url("Each screenshot must be a valid URL")),
+  githubUrl: z.url("Must be a valid URL").or(z.literal("")),
+  liveUrl: z.url("Must be a valid URL").or(z.literal("")),
   techStack: z
     .string()
     .min(1, "Enter at least one technology (comma separated)"),
-  published: z.boolean().default(false),
+  sortOrder: z.number().int().min(0),
+  featured: z.boolean(),
+  published: z.boolean(),
 });
 
-// Create a TypeScript type from the schema
 type FormValues = z.infer<typeof formSchema>;
 
-const CaseStudyAddForm = () => {
-  const [isLoading, setIsLoading] = useState(false);
+export interface ProjectFormInitialData {
+  id: string;
+  title: string;
+  slug: string;
+  description: string;
+  content: string | null;
+  imageUrl: string;
+  screenshots: string[];
+  githubUrl: string | null;
+  liveUrl: string | null;
+  techStack: string[];
+  sortOrder: number;
+  featured: boolean;
+  published: boolean;
+}
 
-  // Use the FormValues type with useForm
+interface CaseStudyAddFormProps {
+  initialData?: ProjectFormInitialData;
+}
+
+const CaseStudyAddForm = ({ initialData }: CaseStudyAddFormProps) => {
+  const router = useRouter();
+  const [isLoading, setIsLoading] = useState(false);
+  const isEditing = Boolean(initialData);
+
   const form = useForm<FormValues>({
-    resolver: zodResolver(formSchema) as any,
+    resolver: zodResolver(formSchema),
     defaultValues: {
-      title: "",
-      slug: "",
-      description: "",
-      content: "",
-      imageUrl: "",
-      githubUrl: "",
-      liveUrl: "",
-      techStack: "",
-      published: false,
+      title: initialData?.title ?? "",
+      slug: initialData?.slug ?? "",
+      description: initialData?.description ?? "",
+      content: initialData?.content ?? "",
+      imageUrl: initialData?.imageUrl ?? "",
+      screenshots: initialData?.screenshots ?? [],
+      githubUrl: initialData?.githubUrl ?? "",
+      liveUrl: initialData?.liveUrl ?? "",
+      techStack: initialData?.techStack.join(", ") ?? "",
+      sortOrder: initialData?.sortOrder ?? 0,
+      featured: initialData?.featured ?? false,
+      published: initialData?.published ?? false,
     },
-    mode: "onChange", // or "onBlur" depending on your preference
+    mode: "onBlur",
   });
 
-  // Helper to generate slug from title
   const generateSlug = () => {
     const title = form.getValues("title");
     const slug = title
@@ -87,36 +112,44 @@ const CaseStudyAddForm = () => {
   async function onSubmit(values: FormValues) {
     setIsLoading(true);
     try {
-      // Transform techStack string into an array for Prisma
       const payload = {
         ...values,
         techStack: values.techStack
           .split(",")
           .map((s) => s.trim())
           .filter(Boolean),
-        // Ensure optional fields are properly handled
-        content: values.content || undefined,
-        githubUrl: values.githubUrl || undefined,
-        liveUrl: values.liveUrl || undefined,
+        content: values.content || null,
+        githubUrl: values.githubUrl || null,
+        liveUrl: values.liveUrl || null,
       };
 
-      const response = await fetch("/api/projects", {
-        method: "POST",
+      const url = isEditing
+        ? `/api/projects/${initialData!.id}`
+        : "/api/projects";
+      const method = isEditing ? "PATCH" : "POST";
+
+      const response = await fetch(url, {
+        method,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
 
       if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.message || "Failed to create project");
+        const error = (await response.json().catch(() => ({}))) as {
+          message?: string;
+        };
+        throw new Error(error.message || "Failed to save project");
       }
 
-      toast.success("Your case study is now live!");
-      form.reset();
+      toast.success(
+        isEditing ? "Project updated." : "Project created successfully.",
+      );
+      router.push("/admin/projects");
+      router.refresh();
     } catch (error) {
       console.error(error);
       toast.error(
-        error instanceof Error ? error.message : "Failed to create project.",
+        error instanceof Error ? error.message : "Failed to save project.",
       );
     } finally {
       setIsLoading(false);
@@ -127,10 +160,9 @@ const CaseStudyAddForm = () => {
     <Form {...form}>
       <form
         onSubmit={form.handleSubmit(onSubmit)}
-        className="space-y-8 max-w-4xl mx-auto p-6 border rounded-xl bg-card"
+        className="space-y-8 max-w-4xl p-6 border rounded-xl bg-card"
       >
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {/* Title */}
           <FormField
             control={form.control}
             name="title"
@@ -139,7 +171,10 @@ const CaseStudyAddForm = () => {
                 <FormLabel>Project Title</FormLabel>
                 <FormControl>
                   <div className="relative">
-                    <Type className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                    <Type
+                      className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground"
+                      aria-hidden="true"
+                    />
                     <Input
                       className="pl-9"
                       placeholder="E-commerce Platform"
@@ -152,24 +187,28 @@ const CaseStudyAddForm = () => {
             )}
           />
 
-          {/* Slug with Auto-gen */}
           <FormField
             control={form.control}
             name="slug"
             render={({ field }) => (
               <FormItem>
                 <FormLabel className="flex justify-between">
-                  Slug
+                  <span>Slug</span>
                   <button
                     type="button"
                     onClick={generateSlug}
                     className="text-xs text-primary flex items-center hover:underline"
                   >
-                    <Wand2 className="h-3 w-3 mr-1" /> Auto-generate
+                    <Wand2 className="h-3 w-3 mr-1" aria-hidden="true" />
+                    Auto-generate
                   </button>
                 </FormLabel>
                 <FormControl>
-                  <Input placeholder="ecommerce-platform" {...field} />
+                  <Input
+                    placeholder="ecommerce-platform"
+                    spellCheck={false}
+                    {...field}
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -177,55 +216,103 @@ const CaseStudyAddForm = () => {
           />
         </div>
 
-        {/* Image URL */}
         <FormField
           control={form.control}
           name="imageUrl"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Thumbnail Image URL</FormLabel>
+              <FormLabel>Thumbnail Image</FormLabel>
               <FormControl>
-                <div className="relative">
-                  <ImageIcon className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                  <Input
-                    className="pl-9"
-                    placeholder="https://..."
-                    {...field}
-                  />
-                </div>
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
-        {/* Tech Stack */}
-        <FormField
-          control={form.control}
-          name="techStack"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Tech Stack</FormLabel>
-              <FormControl>
-                <div className="relative">
-                  <Code2 className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                  <Input
-                    className="pl-9"
-                    placeholder="Next.js, Tailwind, Prisma"
-                    {...field}
-                  />
-                </div>
+                <ImageUpload
+                  value={field.value}
+                  onChange={field.onChange}
+                  placeholder="https://... or upload an image"
+                />
               </FormControl>
               <FormDescription>
-                Separate technologies with commas.
+                Upload a file (requires BLOB_READ_WRITE_TOKEN) or paste an image
+                URL.
               </FormDescription>
               <FormMessage />
             </FormItem>
           )}
         />
 
+        <FormField
+          control={form.control}
+          name="screenshots"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Screenshots Gallery</FormLabel>
+              <FormControl>
+                <ScreenshotGalleryInput
+                  value={field.value}
+                  onChange={field.onChange}
+                />
+              </FormControl>
+              <FormDescription>
+                Add multiple screenshots to showcase architecture diagrams or UI
+                views.
+              </FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <FormField
+            control={form.control}
+            name="techStack"
+            render={({ field }) => (
+              <FormItem className="md:col-span-2">
+                <FormLabel>Tech Stack</FormLabel>
+                <FormControl>
+                  <div className="relative">
+                    <Code2
+                      className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground"
+                      aria-hidden="true"
+                    />
+                    <Input
+                      className="pl-9"
+                      placeholder="Next.js, Tailwind, Prisma, PostgreSQL"
+                      {...field}
+                    />
+                  </div>
+                </FormControl>
+                <FormDescription>
+                  Separate technologies with commas.
+                </FormDescription>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="sortOrder"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Sort Order</FormLabel>
+                <FormControl>
+                  <Input
+                    type="number"
+                    min={0}
+                    value={field.value}
+                    onChange={(e) =>
+                      field.onChange(
+                        Math.max(0, Number.parseInt(e.target.value, 10) || 0),
+                      )
+                    }
+                  />
+                </FormControl>
+                <FormDescription>Lower numbers appear first.</FormDescription>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
+
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {/* GitHub URL */}
           <FormField
             control={form.control}
             name="githubUrl"
@@ -234,8 +321,12 @@ const CaseStudyAddForm = () => {
                 <FormLabel>GitHub Repo (Optional)</FormLabel>
                 <FormControl>
                   <div className="relative">
-                    <Github className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                    <Github
+                      className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground"
+                      aria-hidden="true"
+                    />
                     <Input
+                      type="url"
                       className="pl-9"
                       placeholder="https://github.com/..."
                       {...field}
@@ -247,7 +338,6 @@ const CaseStudyAddForm = () => {
             )}
           />
 
-          {/* Live URL */}
           <FormField
             control={form.control}
             name="liveUrl"
@@ -256,8 +346,12 @@ const CaseStudyAddForm = () => {
                 <FormLabel>Live Demo URL (Optional)</FormLabel>
                 <FormControl>
                   <div className="relative">
-                    <LinkIcon className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                    <LinkIcon
+                      className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground"
+                      aria-hidden="true"
+                    />
                     <Input
+                      type="url"
                       className="pl-9"
                       placeholder="https://project.com"
                       {...field}
@@ -270,7 +364,6 @@ const CaseStudyAddForm = () => {
           />
         </div>
 
-        {/* Short Description */}
         <FormField
           control={form.control}
           name="description"
@@ -288,7 +381,6 @@ const CaseStudyAddForm = () => {
           )}
         />
 
-        {/* Long Content / Case Study */}
         <FormField
           control={form.control}
           name="content"
@@ -297,53 +389,88 @@ const CaseStudyAddForm = () => {
               <FormLabel>Full Case Study Content</FormLabel>
               <FormControl>
                 <Textarea
-                  placeholder="The deep dive: Challenges, Solutions, and Results..."
-                  className="min-h-50"
+                  placeholder="The deep dive: architecture decisions, challenges, and results..."
+                  className="min-h-50 font-mono text-sm"
                   {...field}
                 />
               </FormControl>
+              <FormDescription>
+                Markdown or plain text write-up for the project detail page.
+              </FormDescription>
               <FormMessage />
             </FormItem>
           )}
         />
 
-        {/* Published Toggle */}
-        <FormField
-          control={form.control}
-          name="published"
-          render={({ field }) => (
-            <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
-              <div className="space-y-0.5">
-                <FormLabel className="text-base">Publish Project</FormLabel>
-                <FormDescription>
-                  Make this project visible on your public portfolio
-                  immediately.
-                </FormDescription>
-              </div>
-              <FormControl>
-                <Switch
-                  checked={field.value}
-                  onCheckedChange={field.onChange}
-                />
-              </FormControl>
-            </FormItem>
-          )}
-        />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <FormField
+            control={form.control}
+            name="featured"
+            render={({ field }) => (
+              <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                <div className="space-y-0.5 pr-4">
+                  <FormLabel className="text-base">Featured</FormLabel>
+                  <FormDescription>
+                    Highlight in selected work or case studies.
+                  </FormDescription>
+                </div>
+                <FormControl>
+                  <Switch
+                    checked={field.value}
+                    onCheckedChange={field.onChange}
+                  />
+                </FormControl>
+              </FormItem>
+            )}
+          />
 
-        <Button
-          type="submit"
-          className="w-full h-12 text-lg"
-          disabled={isLoading}
-        >
-          {isLoading ? (
-            <>
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              Creating...
-            </>
-          ) : (
-            "Create Case Study"
-          )}
-        </Button>
+          <FormField
+            control={form.control}
+            name="published"
+            render={({ field }) => (
+              <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                <div className="space-y-0.5 pr-4">
+                  <FormLabel className="text-base">Publish Project</FormLabel>
+                  <FormDescription>
+                    Make visible on your public portfolio.
+                  </FormDescription>
+                </div>
+                <FormControl>
+                  <Switch
+                    checked={field.value}
+                    onCheckedChange={field.onChange}
+                  />
+                </FormControl>
+              </FormItem>
+            )}
+          />
+        </div>
+
+        <div className="flex flex-col sm:flex-row gap-3">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => router.push("/admin/projects")}
+            disabled={isLoading}
+          >
+            Cancel
+          </Button>
+          <Button type="submit" className="flex-1" disabled={isLoading}>
+            {isLoading ? (
+              <>
+                <Loader2
+                  className="mr-2 h-4 w-4 animate-spin"
+                  aria-hidden="true"
+                />
+                {isEditing ? "Updating..." : "Creating..."}
+              </>
+            ) : isEditing ? (
+              "Save Changes"
+            ) : (
+              "Create Project"
+            )}
+          </Button>
+        </div>
       </form>
     </Form>
   );
