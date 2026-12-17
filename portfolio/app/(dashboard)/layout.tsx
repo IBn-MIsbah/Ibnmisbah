@@ -24,16 +24,16 @@ export default async function DashboardLayout({
     .catch(() => 0);
 
   return (
-    <html lang="en">
-      <body>
-        <div className="flex min-h-screen flex-col md:flex-row bg-muted/30">
+    <html lang="en" className="dark">
+      <body className="bg-background text-foreground antialiased">
+        <div className="flex min-h-screen flex-col md:flex-row bg-background">
           <AdminSidebar
             userName={session.user.name}
             userEmail={session.user.email}
             unreadCount={unreadCount}
           />
 
-          <main className="flex-1 p-4 sm:p-6 md:p-8">
+          <main className="flex-1 p-4 sm:p-6 md:p-8 bg-muted/20">
             <div className="max-w-5xl mx-auto">{children}</div>
           </main>
         </div>

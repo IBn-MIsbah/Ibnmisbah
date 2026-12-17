@@ -9,7 +9,10 @@ import WorkSection from "@/components/Work";
 import ExperienceSection from "@/components/Experience";
 import ToolsSection from "@/components/Tools";
 import CaseStudySection from "@/components/CaseStudy";
+import AboutSection from "@/components/About";
 import ContactSection from "@/components/Contact";
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
 import type {
   PublicProfile,
   PublicProject,
@@ -42,8 +45,9 @@ export function PublicPortfolioShell({
   const { ref: homeRef } = useInView(createEntry("home"));
   const { ref: workRef } = useInView(createEntry("work"));
   const { ref: experienceRef } = useInView(createEntry("experience"));
-  const { ref: toolsRef } = useInView(createEntry("tools"));
-  const { ref: caseStudyRef } = useInView(createEntry("case-study"));
+  const { ref: toolsRef } = useInView(createEntry("about"));
+  const { ref: caseStudyRef } = useInView(createEntry("work"));
+  const { ref: aboutRef } = useInView(createEntry("about"));
   const { ref: contactRef } = useInView(createEntry("contact"));
 
   const caseStudies = projects.filter(
@@ -61,7 +65,7 @@ export function PublicPortfolioShell({
   );
 
   return (
-    <div className="bg-[#0a0a0a] min-h-screen font-sans selection:bg-blue-500 selection:text-white">
+    <div className="bg-background text-foreground min-h-screen font-sans selection:bg-primary selection:text-primary-foreground">
       <Navbar activeSection={activeSection} />
 
       <main>
@@ -74,40 +78,47 @@ export function PublicPortfolioShell({
 
         <WorkSection innerRef={workRef} projects={projects} />
 
+        {caseStudies.length > 0 && (
+          <CaseStudySection
+            innerRef={caseStudyRef}
+            caseStudies={caseStudies}
+          />
+        )}
+
         <ExperienceSection
           innerRef={experienceRef}
           experiences={experiences}
         />
 
-        <ToolsSection innerRef={toolsRef} />
+        <AboutSection innerRef={aboutRef} profile={profile} />
 
-        <CaseStudySection
-          innerRef={caseStudyRef}
-          caseStudies={caseStudies}
-        />
+        <ToolsSection innerRef={toolsRef} />
 
         <ContactSection innerRef={contactRef} profile={profile} />
       </main>
 
-      <footer className="py-16 border-t border-white/5 bg-[#0a0a0a] text-center px-6">
+      <Separator />
+
+      <footer className="py-12 bg-background text-center px-6 space-y-4">
         {footerSocials.length > 0 && (
-          <div className="flex justify-center gap-4 mb-6">
+          <div className="flex justify-center gap-2">
             {footerSocials.map((item) => (
-              <a
-                key={item.label}
-                href={item.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={item.label}
-                className="text-neutral-400 hover:text-white transition-colors p-1"
-              >
-                <item.icon size={20} aria-hidden="true" />
-              </a>
+              <Button key={item.label} asChild variant="ghost" size="icon">
+                <a
+                  href={item.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={item.label}
+                >
+                  <item.icon className="size-5" aria-hidden="true" />
+                </a>
+              </Button>
             ))}
           </div>
         )}
-        <p className="text-neutral-400 text-sm font-mono tracking-tight">
-          &copy; {currentYear} {profile.fullName.toUpperCase()}
+        <p className="text-muted-foreground text-sm font-mono tracking-tight">
+          &copy; {currentYear} {profile.fullName} — {profile.tagline}
+          {profile.location ? ` · ${profile.location}` : ""}
         </p>
       </footer>
     </div>

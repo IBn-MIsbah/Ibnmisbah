@@ -7,8 +7,19 @@ import {
   Linkedin,
   MapPin,
   Send,
+  Terminal,
   Twitter,
 } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
 import type { PublicProfile } from "@/lib/portfolio-types";
 
 interface HeroSectionProps {
@@ -30,177 +41,171 @@ const HeroSection = ({
   const lastPart = nameParts.length > 1 ? nameParts[nameParts.length - 1] : "";
 
   const socialLinks = [
-    {
-      label: "GitHub",
-      href: profile.githubUrl,
-      icon: Github,
-    },
-    {
-      label: "X (Twitter)",
-      href: profile.xUrl,
-      icon: Twitter,
-    },
-    {
-      label: "LinkedIn",
-      href: profile.linkedinUrl,
-      icon: Linkedin,
-    },
-    {
-      label: "Telegram",
-      href: profile.telegramUrl,
-      icon: Send,
-    },
-  ].filter((item): item is { label: string; href: string; icon: typeof Github } =>
-    Boolean(item.href),
+    { label: "GitHub", href: profile.githubUrl, icon: Github },
+    { label: "X (Twitter)", href: profile.xUrl, icon: Twitter },
+    { label: "LinkedIn", href: profile.linkedinUrl, icon: Linkedin },
+    { label: "Telegram", href: profile.telegramUrl, icon: Send },
+  ].filter(
+    (item): item is { label: string; href: string; icon: typeof Github } =>
+      Boolean(item.href),
   );
 
   return (
     <section
       ref={innerRef}
       id="home"
-      className="relative min-h-screen w-full bg-[#0a0a0a] text-white flex flex-col justify-center px-6 md:px-12 pt-24 pb-16 overflow-hidden"
+      className="relative min-h-screen w-full bg-background text-foreground flex flex-col justify-center px-6 md:px-12 pt-28 pb-16 overflow-hidden"
     >
       <div
-        className="absolute inset-0 opacity-[0.03] pointer-events-none"
+        className="pointer-events-none absolute inset-x-0 -top-40 h-96 bg-radial from-primary/15 via-primary/5 to-transparent blur-3xl"
         aria-hidden="true"
-        style={{
-          backgroundImage: `url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='1' fill-rule='evenodd'%3E%3Cpath d='M0 40L40 0H20L0 20M40 40V20L20 40'/%3E%3C/g%3E%3C/svg%3E")`,
-        }}
       />
 
       <div className="relative z-10 max-w-6xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-        <div className="lg:col-span-7 flex flex-col space-y-7 animate-fade-in">
-          <div className="flex items-center gap-4">
-            <div className="h-px w-12 bg-blue-500" aria-hidden="true" />
-            <span className="text-blue-400 font-mono text-sm tracking-widest uppercase">
+        <div className="lg:col-span-7 flex flex-col space-y-6 animate-fade-in">
+          <div>
+            <Badge
+              variant="outline"
+              className="border-primary/40 bg-primary/10 text-primary font-mono text-xs tracking-wider uppercase px-3 py-1"
+            >
               {profile.tagline}
-            </span>
+            </Badge>
           </div>
 
-          <h1 className="text-5xl md:text-7xl xl:text-8xl font-bold leading-none tracking-tighter uppercase">
+          <h1 className="text-5xl md:text-7xl xl:text-8xl font-bold leading-[0.95] tracking-tighter uppercase">
             {firstPart}
             {lastPart && (
               <>
                 <br />
-                <span
-                  className="text-transparent"
-                  style={{ WebkitTextStroke: "1.5px rgba(255,255,255,0.5)" }}
-                >
-                  {lastPart}
-                </span>
+                <span className="text-muted-foreground">{lastPart}</span>
               </>
             )}
           </h1>
 
-          <p className="max-w-xl text-neutral-300 text-lg md:text-xl leading-relaxed">
+          <p className="max-w-xl text-muted-foreground text-lg md:text-xl leading-relaxed">
             {profile.bio}
           </p>
 
-          <div className="flex flex-wrap items-center gap-3 pt-1">
-            <Link
-              href="#work"
-              className="inline-flex items-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-500 px-5 py-3 text-sm font-semibold text-white transition-colors"
-            >
-              View Work
-              <ArrowUpRight size={16} aria-hidden="true" />
-            </Link>
-            <Link
-              href="#contact"
-              className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 px-5 py-3 text-sm font-semibold text-white transition-colors"
-            >
-              Get in Touch
-            </Link>
+          <div className="flex flex-wrap items-center gap-3 pt-2">
+            <Button asChild size="lg">
+              <Link href="#work">
+                View Projects
+                <ArrowUpRight className="size-4" aria-hidden="true" />
+              </Link>
+            </Button>
+            <Button asChild variant="outline" size="lg">
+              <Link href="#contact">Contact Me</Link>
+            </Button>
             {profile.resumeUrl && (
-              <a
-                href={profile.resumeUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-4 py-3 text-sm font-medium text-neutral-300 hover:text-white hover:border-white/25 transition-colors"
-              >
-                <FileText size={16} aria-hidden="true" />
-                Resume
-              </a>
+              <Button asChild variant="ghost" size="lg">
+                <a
+                  href={profile.resumeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <FileText className="size-4" aria-hidden="true" />
+                  Resume
+                </a>
+              </Button>
             )}
           </div>
 
           {socialLinks.length > 0 && (
-            <div className="flex gap-4 text-neutral-400 pt-1">
+            <div className="flex gap-2 pt-1">
               {socialLinks.map((item) => (
-                <a
-                  key={item.label}
-                  href={item.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={item.label}
-                  className="hover:text-white transition-colors p-1"
-                >
-                  <item.icon size={20} aria-hidden="true" />
-                </a>
+                <Button key={item.label} asChild variant="ghost" size="icon">
+                  <a
+                    href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={item.label}
+                  >
+                    <item.icon className="size-5" aria-hidden="true" />
+                  </a>
+                </Button>
               ))}
             </div>
           )}
         </div>
 
-        <div className="lg:col-span-5 hidden lg:flex justify-center items-center">
-          <div className="w-full max-w-sm border border-white/10 rounded-2xl p-6 bg-[#111] space-y-6">
-            <div className="flex items-center justify-between border-b border-white/10 pb-4">
-              <div className="flex gap-1.5" aria-hidden="true">
-                <div className="w-2.5 h-2.5 rounded-full bg-white/20" />
-                <div className="w-2.5 h-2.5 rounded-full bg-white/20" />
-                <div className="w-2.5 h-2.5 rounded-full bg-white/20" />
+        <div className="lg:col-span-5 hidden lg:block">
+          <Card className="border-border/80 bg-card/80 backdrop-blur-sm shadow-xl">
+            <CardHeader className="flex flex-row items-center justify-between pb-3">
+              <div className="flex items-center gap-2">
+                <Terminal className="size-4 text-primary" aria-hidden="true" />
+                <CardTitle className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
+                  engineer.ts
+                </CardTitle>
               </div>
-              <span className="text-[11px] font-mono text-neutral-400 uppercase tracking-widest">
-                Profile
-              </span>
-            </div>
+              <Badge variant="secondary" className="font-mono text-[11px]">
+                Backend
+              </Badge>
+            </CardHeader>
 
-            {profile.availabilityText && (
-              <div className="flex items-start gap-2.5 text-sm text-neutral-300">
-                <span
-                  className="mt-1.5 h-2 w-2 rounded-full bg-emerald-400 shrink-0"
-                  aria-hidden="true"
-                />
-                <span>{profile.availabilityText}</span>
-              </div>
-            )}
+            <Separator />
 
-            {profile.location && (
-              <div className="flex items-center gap-2 text-sm text-neutral-400">
-                <MapPin size={15} className="text-blue-400" aria-hidden="true" />
-                <span>{profile.location}</span>
-              </div>
-            )}
+            <CardContent className="pt-5 space-y-5">
+              <pre className="rounded-lg bg-background/70 border border-border p-4 font-mono text-xs leading-relaxed text-foreground/90 overflow-x-auto">
+                <code>
+                  <span className="text-primary">const</span> engineer = {"{\n"}
+                  {"  "}role:{" "}
+                  <span className="text-chart-2">&quot;Backend-Focused&quot;</span>
+                  ,{"\n"}
+                  {"  "}stack: [
+                  <span className="text-chart-2">&quot;TypeScript&quot;</span>,{" "}
+                  <span className="text-chart-2">&quot;Node.js&quot;</span>,{" "}
+                  <span className="text-chart-2">&quot;PostgreSQL&quot;</span>],
+                  {"\n"}
+                  {"  "}focus: [
+                  <span className="text-chart-2">&quot;REST APIs&quot;</span>,{" "}
+                  <span className="text-chart-2">&quot;Prisma&quot;</span>,{" "}
+                  <span className="text-chart-2">&quot;Linux&quot;</span>]{"\n"}
+                  {"}"};
+                </code>
+              </pre>
 
-            <div className="grid grid-cols-2 gap-3 pt-2">
-              <div className="rounded-xl bg-white/5 border border-white/5 p-4">
-                <p className="text-2xl font-bold text-white">{projectCount}</p>
-                <p className="text-xs font-mono uppercase tracking-wider text-neutral-400 mt-1">
+              {profile.availabilityText && (
+                <div className="flex items-start gap-2.5 text-sm text-foreground/90">
+                  <span
+                    className="mt-1.5 h-2 w-2 rounded-full bg-chart-2 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span>{profile.availabilityText}</span>
+                </div>
+              )}
+
+              {profile.location && (
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <MapPin className="size-4 text-primary" aria-hidden="true" />
+                  <span>{profile.location}</span>
+                </div>
+              )}
+            </CardContent>
+
+            <CardFooter className="grid grid-cols-2 gap-3 pt-0">
+              <div className="rounded-lg bg-muted/60 border border-border p-3.5">
+                <p className="text-2xl font-bold">{projectCount}</p>
+                <p className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground mt-0.5">
                   Projects
                 </p>
               </div>
-              <div className="rounded-xl bg-white/5 border border-white/5 p-4">
-                <p className="text-2xl font-bold text-white">
-                  {experienceCount}
-                </p>
-                <p className="text-xs font-mono uppercase tracking-wider text-neutral-400 mt-1">
+              <div className="rounded-lg bg-muted/60 border border-border p-3.5">
+                <p className="text-2xl font-bold">{experienceCount}</p>
+                <p className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground mt-0.5">
                   Roles
                 </p>
               </div>
-            </div>
-
-            <div className="pt-2 border-t border-white/10 text-xs font-mono text-neutral-400 truncate">
-              {profile.email}
-            </div>
-          </div>
+            </CardFooter>
+          </Card>
         </div>
       </div>
 
       <div
-        className="absolute bottom-8 left-1/2 -translate-x-1/2 hidden sm:flex flex-col items-center gap-2 text-neutral-500"
+        className="absolute bottom-8 left-1/2 -translate-x-1/2 hidden sm:flex flex-col items-center gap-2 text-muted-foreground"
         aria-hidden="true"
       >
         <span className="text-[10px] uppercase tracking-[0.3em]">Scroll</span>
-        <ArrowDown size={16} />
+        <ArrowDown className="size-4" />
       </div>
     </section>
   );

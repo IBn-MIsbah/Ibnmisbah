@@ -1,5 +1,27 @@
+"use client";
+
 import Link from "next/link";
 import { ArrowUpRight, ExternalLink, Github, Images } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  Carousel,
+  CarouselContent,
+  CarouselDots,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from "@/components/ui/carousel";
+import { Separator } from "@/components/ui/separator";
+import { ProjectThumbnail } from "@/components/ProjectThumbnail";
 import type { PublicProject } from "@/lib/portfolio-types";
 
 interface WorkSectionProps {
@@ -12,115 +34,150 @@ const WorkSection = ({ innerRef, projects }: WorkSectionProps) => {
     <section
       ref={innerRef}
       id="work"
-      className="py-28 bg-[#0a0a0a] px-6 md:px-12 border-t border-white/5"
+      className="py-24 md:py-28 bg-background px-6 md:px-12 border-t border-border"
     >
-      <div className="max-w-6xl mx-auto">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-16">
-          <div>
-            <h2 className="text-4xl md:text-6xl font-bold text-white">
+      <div className="max-w-6xl mx-auto space-y-12">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div className="space-y-2">
+            <Badge variant="outline" className="font-mono text-xs uppercase">
               Selected Work
+            </Badge>
+            <h2 className="text-3xl md:text-5xl font-bold tracking-tight">
+              Built Systems &amp; Applications
             </h2>
-            <p className="text-neutral-400 text-lg mt-4">
-              Shipped systems, APIs, and fullstack builds.
+            <p className="text-muted-foreground text-base md:text-lg max-w-2xl">
+              Production and engineering projects focused on backend workflows,
+              database modeling, and full-stack delivery.
             </p>
           </div>
         </div>
 
         {projects.length === 0 ? (
-          <div className="rounded-2xl border border-white/10 bg-[#111] p-10 text-center text-neutral-400">
-            No published projects yet. Publish projects from the admin
-            dashboard to display them here.
-          </div>
+          <Card className="p-10 text-center">
+            <p className="text-muted-foreground">
+              No published projects yet. Publish projects from the admin
+              dashboard to display them here.
+            </p>
+          </Card>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {projects.map((project) => (
-              <article
-                key={project.id}
-                className="group flex flex-col justify-between bg-[#111] border border-white/10 rounded-2xl overflow-hidden hover:border-blue-500/50 transition-all duration-300"
-              >
-                <div>
-                  <Link
-                    href={`/work/${project.slug}`}
-                    className="block relative aspect-video bg-neutral-900 overflow-hidden border-b border-white/5"
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={project.imageUrl}
-                      alt={project.title}
-                      className="h-full w-full object-cover group-hover:scale-[1.02] transition-transform duration-500"
-                    />
-                    {project.screenshots.length > 0 && (
-                      <span className="absolute bottom-3 right-3 inline-flex items-center gap-1 rounded-full bg-black/75 px-2.5 py-1 text-[11px] font-mono text-neutral-200 border border-white/10">
-                        <Images size={12} aria-hidden="true" />
-                        +{project.screenshots.length}
-                      </span>
-                    )}
-                  </Link>
+          <Carousel
+            opts={{ align: "start", loop: projects.length > 2 }}
+            aria-label="Selected projects"
+            className="space-y-6"
+          >
+            <div className="flex items-center justify-between gap-4">
+              <p className="text-xs font-mono text-muted-foreground">
+                Showing {projects.length} project
+                {projects.length === 1 ? "" : "s"} — swipe or use arrows
+              </p>
+              <div className="flex items-center gap-2">
+                <CarouselPrevious />
+                <CarouselNext />
+              </div>
+            </div>
 
-                  <div className="p-7 pb-4 space-y-4">
-                    <div className="flex flex-wrap gap-1.5">
-                      {project.techStack.map((tech) => (
-                        <span
-                          key={tech}
-                          className="px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/20 font-mono text-[11px]"
+            <CarouselContent>
+              {projects.map((project, index) => (
+                <CarouselItem
+                  key={project.id}
+                  aria-label={`${index + 1} of ${projects.length}`}
+                  className="md:basis-1/2"
+                >
+                  <Card className="group h-full overflow-hidden border-border/80 bg-card hover:border-primary/50 transition-colors pt-0">
+                    <Link
+                      href={`/work/${project.slug}`}
+                      className="block relative aspect-video bg-muted overflow-hidden border-b border-border"
+                    >
+                      <ProjectThumbnail
+                        src={project.imageUrl}
+                        alt={project.title}
+                        className="group-hover:scale-[1.02] transition-transform duration-500"
+                      />
+                      {project.screenshots.length > 0 && (
+                        <Badge
+                          variant="secondary"
+                          className="absolute bottom-3 right-3 gap-1 bg-background/85 backdrop-blur-sm border border-border"
                         >
-                          {tech}
-                        </span>
-                      ))}
-                    </div>
+                          <Images className="size-3" aria-hidden="true" />+
+                          {project.screenshots.length}
+                        </Badge>
+                      )}
+                    </Link>
 
-                    <h3 className="text-2xl font-bold text-white">
-                      <Link
-                        href={`/work/${project.slug}`}
-                        className="hover:text-blue-400 transition-colors"
-                      >
-                        {project.title}
-                      </Link>
-                    </h3>
+                    <CardHeader className="space-y-3">
+                      <div className="flex flex-wrap gap-1.5">
+                        {project.techStack.map((tech) => (
+                          <Badge
+                            key={tech}
+                            variant="secondary"
+                            className="font-mono text-[11px]"
+                          >
+                            {tech}
+                          </Badge>
+                        ))}
+                      </div>
+                      <CardTitle className="text-2xl tracking-tight">
+                        <Link
+                          href={`/work/${project.slug}`}
+                          className="hover:text-primary transition-colors"
+                        >
+                          {project.title}
+                        </Link>
+                      </CardTitle>
+                      <CardDescription className="text-sm leading-relaxed line-clamp-3">
+                        {project.description}
+                      </CardDescription>
+                    </CardHeader>
 
-                    <p className="text-neutral-400 leading-relaxed text-sm">
-                      {project.description}
-                    </p>
-                  </div>
-                </div>
+                    <CardContent className="flex-1" />
 
-                <div className="px-7 pb-7 pt-3 flex flex-wrap items-center justify-between gap-4 border-t border-white/5 mt-2">
-                  <Link
-                    href={`/work/${project.slug}`}
-                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-400 hover:text-white transition-colors"
-                  >
-                    Details
-                    <ArrowUpRight size={15} aria-hidden="true" />
-                  </Link>
+                    <Separator />
 
-                  <div className="flex items-center gap-4 text-neutral-400">
-                    {project.githubUrl && (
-                      <a
-                        href={project.githubUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-xs font-mono hover:text-white transition-colors"
-                      >
-                        <Github size={15} aria-hidden="true" />
-                        Source
-                      </a>
-                    )}
-                    {project.liveUrl && (
-                      <a
-                        href={project.liveUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-xs font-mono hover:text-white transition-colors"
-                      >
-                        <ExternalLink size={15} aria-hidden="true" />
-                        Live
-                      </a>
-                    )}
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
+                    <CardFooter className="pt-4 flex flex-wrap items-center justify-between gap-3">
+                      <Button asChild variant="link" className="px-0 h-auto">
+                        <Link href={`/work/${project.slug}`}>
+                          View Case Study
+                          <ArrowUpRight className="size-4" aria-hidden="true" />
+                        </Link>
+                      </Button>
+
+                      <div className="flex items-center gap-2">
+                        {project.githubUrl && (
+                          <Button asChild variant="ghost" size="sm">
+                            <a
+                              href={project.githubUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              <Github className="size-4" aria-hidden="true" />
+                              Source
+                            </a>
+                          </Button>
+                        )}
+                        {project.liveUrl && (
+                          <Button asChild variant="outline" size="sm">
+                            <a
+                              href={project.liveUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              <ExternalLink
+                                className="size-4"
+                                aria-hidden="true"
+                              />
+                              Live
+                            </a>
+                          </Button>
+                        )}
+                      </div>
+                    </CardFooter>
+                  </Card>
+                </CarouselItem>
+              ))}
+            </CarouselContent>
+
+            <CarouselDots className="pt-2" />
+          </Carousel>
         )}
       </div>
     </section>

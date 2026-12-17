@@ -4,12 +4,12 @@ import Link from "next/link";
 import {
   BriefcaseBusiness,
   Building2,
-  Cuboid,
   Home,
   type LucideIcon,
   Mail,
-  Microscope,
+  User,
 } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface NavItem {
   label: string;
@@ -19,19 +19,18 @@ interface NavItem {
 
 const navItems: NavItem[] = [
   { label: "Home", to: "home", icon: Home },
-  { label: "Work", to: "work", icon: BriefcaseBusiness },
+  { label: "Projects", to: "work", icon: BriefcaseBusiness },
   { label: "Experience", to: "experience", icon: Building2 },
-  { label: "Tools", to: "tools", icon: Cuboid },
-  { label: "Case Study", to: "case-study", icon: Microscope },
+  { label: "About", to: "about", icon: User },
   { label: "Contact", to: "contact", icon: Mail },
 ];
 
 const Navbar = ({ activeSection }: { activeSection: string }) => {
   return (
-    <div className="fixed top-6 w-full flex justify-center z-50 px-4 pointer-events-none">
+    <div className="fixed top-5 w-full flex justify-center z-50 px-4 pointer-events-none">
       <nav
         aria-label="Main navigation"
-        className="flex gap-1.5 md:gap-3 px-3 md:px-4 py-2 border border-white/10 rounded-full items-center justify-center bg-black/60 backdrop-blur-xl shadow-2xl pointer-events-auto"
+        className="flex gap-1 md:gap-2 px-2.5 md:px-3 py-1.5 border border-border/80 rounded-full items-center justify-center bg-card/85 backdrop-blur-xl shadow-lg pointer-events-auto"
       >
         {navItems.map((item) => {
           const isActive = activeSection === item.to;
@@ -42,20 +41,19 @@ const Navbar = ({ activeSection }: { activeSection: string }) => {
               href={`#${item.to}`}
               aria-label={item.label}
               aria-current={isActive ? "true" : undefined}
-              className={`flex items-center gap-2 px-3 py-2 rounded-full transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 ring-blue-500 ${
+              className={cn(
+                "flex items-center gap-2 px-3 py-2 rounded-full text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 isActive
-                  ? "text-white bg-white/15"
-                  : "text-neutral-400 hover:text-white hover:bg-white/5"
-              }`}
+                  ? "bg-primary text-primary-foreground shadow-xs"
+                  : "text-muted-foreground hover:text-foreground hover:bg-accent",
+              )}
             >
               <item.icon
-                size={18}
-                strokeWidth={isActive ? 2.5 : 2}
+                className="size-4"
+                strokeWidth={isActive ? 2.25 : 2}
                 aria-hidden="true"
               />
-              <span className="hidden md:inline text-sm font-medium">
-                {item.label}
-              </span>
+              <span className="hidden md:inline">{item.label}</span>
             </Link>
           );
         })}

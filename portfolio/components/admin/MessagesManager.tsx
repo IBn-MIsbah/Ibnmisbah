@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 
 export interface ContactMessageItem {
@@ -25,11 +26,16 @@ export function MessagesManager({
   messages: ContactMessageItem[];
 }) {
   const router = useRouter();
+  const [filter, setFilter] = useState<"all" | "unread">("all");
   const [deleteTarget, setDeleteTarget] = useState<ContactMessageItem | null>(
     null,
   );
   const [isDeleting, setIsDeleting] = useState(false);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
+
+  const unreadCount = messages.filter((m) => !m.read).length;
+  const visibleMessages =
+    filter === "unread" ? messages.filter((m) => !m.read) : messages;
 
   async function toggleRead(item: ContactMessageItem) {
     setUpdatingId(item.id);
@@ -79,8 +85,19 @@ export function MessagesManager({
 
   return (
     <>
+      <Tabs
+        value={filter}
+        onValueChange={(val) => setFilter(val as "all" | "unread")}
+        className="mb-4"
+      >
+        <TabsList>
+          <TabsTrigger value="all">All ({messages.length})</TabsTrigger>
+          <TabsTrigger value="unread">Unread ({unreadCount})</TabsTrigger>
+        </TabsList>
+      </Tabs>
+
       <div className="space-y-4">
-        {messages.map((msg) => (
+        {visibleMessages.map((msg) => (
           <Card key={msg.id} className="p-5 space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">

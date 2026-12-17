@@ -58,17 +58,17 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#0a0a0a] text-white flex items-center justify-center px-4 py-12">
-      <Card className="w-full max-w-md bg-[#111] border-white/10 text-white">
+    <main className="min-h-screen bg-background text-foreground flex items-center justify-center px-4 py-12">
+      <Card className="w-full max-w-md border-border bg-card">
         <CardHeader className="space-y-2">
-          <div className="flex items-center gap-2 text-blue-500 text-xs font-mono uppercase tracking-widest">
+          <div className="flex items-center gap-2 text-primary text-xs font-mono uppercase tracking-widest">
             <Lock className="h-3.5 w-3.5" aria-hidden="true" />
             Portfolio Admin
           </div>
           <CardTitle className="text-2xl font-bold tracking-tight">
             Sign in
           </CardTitle>
-          <CardDescription className="text-neutral-400">
+          <CardDescription>
             Enter your admin credentials to manage projects, work history, and
             contact details.
           </CardDescription>
@@ -78,16 +78,14 @@ export default function LoginPage() {
             {errorMessage && (
               <div
                 role="alert"
-                className="rounded-md border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300"
+                className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive"
               >
                 {errorMessage}
               </div>
             )}
 
             <div className="space-y-2">
-              <Label htmlFor="login-email" className="text-neutral-200">
-                Email
-              </Label>
+              <Label htmlFor="login-email">Email</Label>
               <Input
                 id="login-email"
                 name="email"
@@ -98,14 +96,11 @@ export default function LoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
-                className="bg-white/5 border-white/10 text-white placeholder:text-neutral-500"
               />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="login-password" className="text-neutral-200">
-                Password
-              </Label>
+              <Label htmlFor="login-password">Password</Label>
               <div className="relative">
                 <Input
                   id="login-password"
@@ -115,14 +110,14 @@ export default function LoginPage() {
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="bg-white/5 border-white/10 text-white pr-10"
+                  className="pr-10"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-pressed={showPassword}
                   aria-label={showPassword ? "Hide password" : "Show password"}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-white p-1"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground p-1"
                 >
                   {showPassword ? (
                     <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -136,7 +131,7 @@ export default function LoginPage() {
             <Button
               type="submit"
               disabled={isSubmitting}
-              className="w-full bg-blue-600 hover:bg-blue-500 text-white"
+              className="w-full"
             >
               {isSubmitting ? (
                 <>
@@ -151,8 +146,8 @@ export default function LoginPage() {
               )}
             </Button>
 
-            <div className="text-center text-xs text-neutral-400 pt-1">
-              <Link href="/" className="hover:text-white underline-offset-4 hover:underline">
+            <div className="text-center text-xs text-muted-foreground pt-1">
+              <Link href="/" className="hover:text-foreground underline-offset-4 hover:underline">
                 Back to public portfolio
               </Link>
             </div>

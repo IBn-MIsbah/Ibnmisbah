@@ -16,6 +16,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 
 export interface ProjectListItem {
@@ -34,11 +35,20 @@ export interface ProjectListItem {
 
 export function ProjectsTable({ projects }: { projects: ProjectListItem[] }) {
   const router = useRouter();
+  const [filter, setFilter] = useState<"all" | "published" | "draft">("all");
   const [deleteTarget, setDeleteTarget] = useState<ProjectListItem | null>(
     null,
   );
   const [isDeleting, setIsDeleting] = useState(false);
   const [togglingId, setTogglingId] = useState<string | null>(null);
+
+  const publishedCount = projects.filter((p) => p.published).length;
+  const draftCount = projects.length - publishedCount;
+  const visibleProjects = projects.filter((p) => {
+    if (filter === "published") return p.published;
+    if (filter === "draft") return !p.published;
+    return true;
+  });
 
   async function togglePublish(project: ProjectListItem) {
     setTogglingId(project.id);
@@ -101,8 +111,24 @@ export function ProjectsTable({ projects }: { projects: ProjectListItem[] }) {
 
   return (
     <>
+      <Tabs
+        value={filter}
+        onValueChange={(val) =>
+          setFilter(val as "all" | "published" | "draft")
+        }
+        className="mb-4"
+      >
+        <TabsList>
+          <TabsTrigger value="all">All ({projects.length})</TabsTrigger>
+          <TabsTrigger value="published">
+            Published ({publishedCount})
+          </TabsTrigger>
+          <TabsTrigger value="draft">Drafts ({draftCount})</TabsTrigger>
+        </TabsList>
+      </Tabs>
+
       <div className="space-y-4">
-        {projects.map((project) => (
+        {visibleProjects.map((project) => (
           <Card
             key={project.id}
             className="p-4 flex flex-col md:flex-row gap-4 items-start md:items-center justify-between"
