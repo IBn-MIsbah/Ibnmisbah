@@ -19,6 +19,7 @@ import {
   User,
 } from "lucide-react";
 import { STACK_NAV_ITEMS } from "@/components/Navbar";
+import { ProfileAvatar } from "@/components/ProfileAvatar";
 import type { PublicProfile, PublicProject } from "@/lib/portfolio-types";
 import { cn } from "@/lib/utils";
 
@@ -151,42 +152,51 @@ const HeroSection = ({
               </span>
             </div>
 
-            <div className="p-6 md:p-10 space-y-6">
-              <div className="space-y-4">
-                <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight leading-[1.02] text-black">
-                  {profile.fullName}
-                </h1>
-                <p className="text-base md:text-lg text-neutral-800 leading-relaxed max-w-2xl">
-                  {profile.bio}
-                </p>
+            <div className="p-6 md:p-10 flex flex-col md:flex-row md:items-start justify-between gap-8">
+              <div className="space-y-6 flex-1 min-w-0">
+                <div className="space-y-4">
+                  <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight leading-[1.02] text-black">
+                    {profile.fullName}
+                  </h1>
+                  <p className="text-base md:text-lg text-neutral-800 leading-relaxed max-w-2xl">
+                    {profile.bio}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3">
+                  <Link
+                    href="#work"
+                    className="hypercard-btn-primary px-5 py-2.5 text-sm"
+                  >
+                    Open Projects
+                    <ArrowUpRight className="size-4" aria-hidden="true" />
+                  </Link>
+                  <Link
+                    href="#contact"
+                    className="hypercard-btn px-5 py-2.5 text-sm"
+                  >
+                    Leave a Note
+                  </Link>
+                  {profile.resumeUrl && (
+                    <a
+                      href={profile.resumeUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="hypercard-btn px-4 py-2.5 text-sm"
+                    >
+                      <FileText className="size-4" aria-hidden="true" />
+                      Resume
+                    </a>
+                  )}
+                </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3">
-                <Link
-                  href="#work"
-                  className="hypercard-btn-primary px-5 py-2.5 text-sm"
-                >
-                  Open Projects
-                  <ArrowUpRight className="size-4" aria-hidden="true" />
-                </Link>
-                <Link
-                  href="#contact"
-                  className="hypercard-btn px-5 py-2.5 text-sm"
-                >
-                  Leave a Note
-                </Link>
-                {profile.resumeUrl && (
-                  <a
-                    href={profile.resumeUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="hypercard-btn px-4 py-2.5 text-sm"
-                  >
-                    <FileText className="size-4" aria-hidden="true" />
-                    Resume
-                  </a>
-                )}
-              </div>
+              {profile.avatarUrl && (
+                <ProfileAvatar
+                  src={profile.avatarUrl}
+                  alt={profile.fullName}
+                />
+              )}
             </div>
           </div>
 

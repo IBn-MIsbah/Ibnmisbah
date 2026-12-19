@@ -14,4 +14,5 @@ export const DEFAULT_SITE_PROFILE = {
   linkedinUrl: "https://www.linkedin.com/in/kawnullah-misbahudin-32711a338/",
   telegramUrl: "https://t.me/IBn_Misbaah",
   resumeUrl: "",
+  avatarUrl: "",
 };

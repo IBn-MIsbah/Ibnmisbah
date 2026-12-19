@@ -63,6 +63,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       className={`hypercard-theme ${inter.variable} ${pixelifySans.variable} ${jetbrainsMono.variable}`}
     >
       <body className="hypercard-dither text-black font-sans antialiased selection:bg-black selection:text-white">

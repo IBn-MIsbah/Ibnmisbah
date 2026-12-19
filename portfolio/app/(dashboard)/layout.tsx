@@ -24,7 +24,7 @@ export default async function DashboardLayout({
     .catch(() => 0);
 
   return (
-    <html lang="en" className="dark">
+    <html lang="en" data-scroll-behavior="smooth" className="dark">
       <body className="bg-background text-foreground antialiased">
         <div className="flex min-h-screen flex-col md:flex-row bg-background">
           <AdminSidebar

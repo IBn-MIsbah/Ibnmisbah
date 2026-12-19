@@ -78,6 +78,7 @@ export const siteProfileSchema = z.object({
   linkedinUrl: optionalUrl,
   telegramUrl: optionalUrl,
   resumeUrl: optionalUrl,
+  avatarUrl: optionalUrl,
 });
 
 export const contactMessageSchema = z.object({

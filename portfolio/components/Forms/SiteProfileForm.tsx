@@ -36,6 +36,7 @@ const formSchema = z.object({
   linkedinUrl: z.url("Must be a valid URL").or(z.literal("")),
   telegramUrl: z.url("Must be a valid URL").or(z.literal("")),
   resumeUrl: z.url("Must be a valid URL").or(z.literal("")),
+  avatarUrl: z.url("Must be a valid URL").or(z.literal("")),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -54,6 +55,7 @@ export interface SiteProfileData {
   linkedinUrl: string | null;
   telegramUrl: string | null;
   resumeUrl: string | null;
+  avatarUrl: string | null;
 }
 
 export function SiteProfileForm({
@@ -80,6 +82,7 @@ export function SiteProfileForm({
       linkedinUrl: initialData.linkedinUrl ?? "",
       telegramUrl: initialData.telegramUrl ?? "",
       resumeUrl: initialData.resumeUrl ?? "",
+      avatarUrl: initialData.avatarUrl ?? "",
     },
   });
 
@@ -162,6 +165,28 @@ export function SiteProfileForm({
                 <FormControl>
                   <Textarea rows={3} {...field} />
                 </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="avatarUrl"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Profile Picture (Optional)</FormLabel>
+                <FormControl>
+                  <ImageUpload
+                    value={field.value}
+                    onChange={field.onChange}
+                    placeholder="https://... or upload a portrait"
+                  />
+                </FormControl>
+                <FormDescription>
+                  Displayed on your public welcome card only when uploaded or
+                  set. Clear it to hide the portrait.
+                </FormDescription>
                 <FormMessage />
               </FormItem>
             )}

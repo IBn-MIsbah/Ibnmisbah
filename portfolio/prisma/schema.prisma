@@ -119,6 +119,7 @@ model SiteProfile {
   linkedinUrl      String?
   telegramUrl      String?
   resumeUrl        String?
+  avatarUrl        String?
   updatedAt        DateTime @updatedAt
 
   @@map("site_profile")
